@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أداة التأمل المهني - تقرير ذاتي</title>
+
+<!-- meta author -->
+<meta name="author" content="إعداد: المعلمة/هدى القحطاني">
+
+<!-- reset + styles -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Tajawal",sans-serif;}
+body{background:#f7f7f7;padding:20px;}
+.container{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 0 10px #ddd;}
+label{margin-top:12px;font-weight:600;display:block;}
+input,select,textarea{
+    width:100%;padding:10px;margin-top:6px;
+    border:1px solid #ccc;border-radius:6px;
+}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+.col{flex:1;min-width:240px;}
+button{
+    padding:12px 18px;border:none;border-radius:8px;
+    cursor:pointer;margin-top:15px;font-weight:600;
+}
+.primary{background:#007bff;color:white;}
+.success{background:#28a745;color:white;}
+.gray{background:#6c757d;color:white;}
+
+#report{
+    margin-top:25px;background:#fafafa;border:1px dashed #ccc;
+    padding:20px;border-radius:10px;
+}
+canvas{max-width:100%;height:260px;}
+
+.footer{
+    margin-top:18px;border-top:1px solid #eee;padding-top:12px;color:#666;font-size:14px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.credit{font-weight:700;color:#333;}
+.small{font-size:13px;color:#999;}
+
+@media print{
+    button, .no-print{display:none!important;}
+    body{padding:0;background:white;}
+    #report{border:none;background:white;}
+}
+</style>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+  <!-- Header with teacher credit -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+    <div>
+      <h2 style="margin-bottom:4px">أداة التأمل المهني - تقرير ذاتي</h2>
+      <div class="small">نموذج تفاعلي لجمع البيانات، التقييم، SWOT، وإصدار تقرير PDF</div>
+    </div>
+    <div style="text-align:left">
+      <div class="credit">إعداد: المعلمة/هدى القحطاني</div>
+    </div>
+  </div>
+
+  <!-- البيانات -->
+  <label>البيانات الأساسية</label>
+  <div class="row">
+      <div class="col"><input id="name" placeholder="الاسم"></div>
+      <div class="col"><input id="school" placeholder="المدرسة / الجهة"></div>
+      <div class="col"><input id="date" type="date"></div>
+  </div>
+
+  <label>محور التأمل</label>
+  <select id="axis">
+      <option>التعليم والتعلم</option>
+      <option>إدارة الصف</option>
+      <option>التقويم والتقييم</option>
+      <option>التقنيات التعليمية</option>
+  </select>
+
+  <label>سلم التقدير (1 إلى 5)</label>
+  <div class="row">
+      <div class="col">
+          <label>وضوح الهدف</label>
+          <select class="score" data-key="وضوح_الهدف">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+          </select>
+      </div>
+      <div class="col">
+          <label>تنوع الاستراتيجيات</label>
+          <select class="score" data-key="تنوع_الاستراتيجيات">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+          </select>
+      </div>
+      <div class="col">
+          <label>تحفيز الطلاب</label>
+          <select class="score" data-key="تحفيز_الطلاب">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+          </select>
+      </div>
+  </div>
+
+  <label>تحليل SWOT (اختياري)</label>
+  <textarea id="swot" rows="5" placeholder="نقاط القوة / الضعف / الفرص / التهديدات"></textarea>
+
+  <div class="row">
+      <button class="primary" id="generate">إنشاء التقرير</button>
+      <button class="success no-print" id="pdf">تنزيل PDF</button>
+      <button class="gray no-print" id="print">طباعة</button>
+  </div>
+
+  <!-- التقرير -->
+  <div id="report">
+      <h3 style="margin-bottom:6px">تقرير التأمل المهني</h3>
+      <p id="meta" style="color:#444;margin-bottom:8px"></p>
+
+      <h4>الإحصائيات</h4>
+      <canvas id="chart1"></canvas>
+      <canvas id="chart2" style="margin-top:20px"></canvas>
+
+      <h4 style="margin-top:20px">تحليل SWOT</h4>
+      <pre id="r_swot" style="white-space:pre-wrap;background:#fff;border-radius:6px;padding:15px;border:1px solid #ddd"></pre>
+
+      <!-- footer inside report to appear in PDF -->
+      <div class="footer" style="margin-top:18px">
+        <div>
+          <div class="credit">إعداد: المعلمة/هدى القحطاني</div>
+          <div class="small">أداة التأمل المهني — تقرير ذاتي</div>
+        </div>
+        <div class="small" id="generated_date">‌</div>
+      </div>
+  </div>
+
+</div>
+
+<script>
+function getValues(){
+    const name = document.getElementById("name").value.trim();
+    const school = document.getElementById("school").value.trim();
+    const date = document.getElementById("date").value;
